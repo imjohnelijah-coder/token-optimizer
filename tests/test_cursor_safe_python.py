@@ -198,10 +198,13 @@ def test_gate_rejects_foreign_group_writable_dir(c, monkeypatch, tmp_path):
     group swap the interpreter; the dir's gid must be checked, not just its
     owner (the file rule already checks gid; the dir rule must match)."""
     f = str(tmp_path / "bin" / "python3")
-    other_gid = (os.getegid() or 1000) + 1
+    # Pin a non-root identity: under root (uid 0, e.g. a container) the
+    # "euid-owned" dir is also root-owned, which the gate trusts by design,
+    # so the scenario this test describes could not be built.
+    monkeypatch.setattr(c.os, "geteuid", lambda: 1000)
+    monkeypatch.setattr(c.os, "getegid", lambda: 1000)
     monkeypatch.setattr(c.os, "stat",
-                        _fake_stat(os.geteuid(), 0o755, os.geteuid(), 0o775,
-                                   gid_dir=other_gid))
+                        _fake_stat(1000, 0o755, 1000, 0o775, gid_dir=1001))
     assert c._py_path_is_trusted(f) is False
 
 
