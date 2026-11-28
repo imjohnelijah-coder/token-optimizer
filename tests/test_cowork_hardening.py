@@ -339,7 +339,7 @@ def test_desktop_state_stays_on_runtime_home(tmp_path):
 # --------------------------------------------------------------------------- #
 
 def test_synced_plugin_detected_and_uses_plugin_root_path(monkeypatch):
-    synced = "/root/.claude/plugins/synced/acct/token-optimizer/skills/token-optimizer/scripts/measure.py"
+    synced = "/nonexistent-home/.claude/plugins/synced/acct/token-optimizer/skills/token-optimizer/scripts/measure.py"
     monkeypatch.setattr(measure, "__file__", synced)
     assert measure._is_running_from_synced_plugin() is True
     # Update-safe: the resolver emits the ${CLAUDE_PLUGIN_ROOT} form, not the

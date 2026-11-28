@@ -290,7 +290,7 @@ def test_cowork_signal_true_under_synced_plugin_root(monkeypatch):
     monkeypatch.delenv("CLAUDE_CODE_REMOTE_SESSION_ID")
     monkeypatch.delenv("CLAUDE_CODE_CONTAINER_ID")
 
-    monkeypatch.setenv("CLAUDE_PLUGIN_ROOT", "/root/.claude/plugins/synced/acct/token-optimizer-cowork")
+    monkeypatch.setenv("CLAUDE_PLUGIN_ROOT", "/nonexistent-home/.claude/plugins/synced/acct/token-optimizer-cowork")
     _cache_clear(fn)
     _cache_clear(runtime_env.detect_runtime)
     assert fn(), f"{name}() should be True under a synced plugin root"

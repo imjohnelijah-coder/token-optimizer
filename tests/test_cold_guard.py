@@ -227,6 +227,8 @@ def test_block_is_published_after_marker_and_skips_other_hooks(guard, monkeypatc
     assert len(calls) == 6
 
 
+@pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0,
+                    reason="root ignores the 0500 dir mode, so the dir is not read-only")
 def test_read_only_marker_directory_passes(guard, monkeypatch, capsys):
     runner, _, cold_guard, _, _, marker, calls = guard
     monkeypatch.setenv("TOKEN_OPTIMIZER_COLD_GUARD", "ask")

@@ -18,7 +18,9 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parent.parent
+import _home_guard
+
+REPO =Path(__file__).resolve().parent.parent
 INSTALL_SH = REPO / "install.sh"
 
 
@@ -53,6 +55,11 @@ pytestmark = pytest.mark.skipif(
 
 def _recover(tmp_path, *, proc_version="Linux version 5.15 microsoft-standard-WSL2",
              users=("alex",), home="/root", uid="0", preset=None):
+    # Run as root (a container), /root is this machine's real home: the home
+    # guard rewrites a child's HOME=/root to the sandbox, so install.sh never
+    # sees the WSL-root value this test simulates and the result means nothing.
+    if os.path.realpath(home) == os.path.realpath(_home_guard.REAL_HOME):
+        pytest.skip("the simulated WSL root home is this machine's real home")
     proc = tmp_path / "proc_version"
     proc.write_text(proc_version, encoding="utf-8")
     users_dir = tmp_path / "Users"

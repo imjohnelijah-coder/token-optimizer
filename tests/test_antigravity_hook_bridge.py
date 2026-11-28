@@ -306,6 +306,8 @@ def test_handler_exception_is_logged_then_fails_open(ab, monkeypatch, capsys):
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows dir perms don't block file creation; seam test below covers it")
+@pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0,
+                    reason="root ignores the 0500 dir mode; seam test below covers it")
 def test_stop_fails_closed_when_lease_touch_fails(ab, monkeypatch, tmp_path):
     """A read-only/full data dir must NOT turn every stop into a spawn.
 
